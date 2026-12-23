@@ -23,6 +23,7 @@ public final class CustomTemplatesPlugin extends JavaPlugin {
         Objects.requireNonNull(getCommand("ctemplates"),
                 "Команда ctemplates не объявлена в plugin.yml").setExecutor(this);
         getServer().getPluginManager().registerEvents(new ElytraSmithingListener(this), this);
+        getServer().getPluginManager().registerEvents(new ResourcePackListener(this), this);
 
         if (getConfig().getBoolean("datapack.auto-install", true)) {
             try {
