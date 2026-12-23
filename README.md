@@ -38,7 +38,7 @@ Paper-плагин и лёгкий ресурс-пак для Minecraft Java 1.2
 mvn clean package
 ```
 
-JAR: `target/CustomTemplates-0.1.0-SNAPSHOT.jar`.
+JAR: `target/CustomTemplates-0.2.0-SNAPSHOT.jar`.
 
 ## Ресурс-пак
 
