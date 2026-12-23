@@ -1,7 +1,27 @@
 # CustomTemplates
 
-Paper plugin for custom armor trim patterns and a dedicated elytra decoration system.
+Paper-плагин и ресурс-пак для Minecraft Java 1.21.11.
 
-Target: Minecraft Java 1.21.11 / Paper.
+## Функции
+- Королевский, Рыцарский и Драконий шаблоны Armor Trims.
+- Поддержка ванильных материалов окраски узора.
+- Отдельный шаблон и механизм визуального оформления элитр.
+- Минимальный ресурс-пак без замены стандартных блоков и текстур.
+- Datapack для регистрации новых trim patterns.
 
-Crafting recipes are intentionally not included: they will be configured separately with CustomCraft.
+## Важно
+Рецепты крафта намеренно не входят в проект: они будут настроены через CustomCraft. Корона исключена из текущей версии.
+
+## Сборка
+Требуются JDK 21 и Maven:
+```bash
+mvn clean package
+```
+JAR: `target/CustomTemplates-0.1.0-SNAPSHOT.jar`
+
+## Команды
+- `/ctemplates info`
+- `/ctemplates reload`
+
+## Статус
+Создан каркас проекта и CI-сборка. Регистрация trim patterns, обработка элитр и финальные текстуры будут добавлены и проверены отдельными этапами.
