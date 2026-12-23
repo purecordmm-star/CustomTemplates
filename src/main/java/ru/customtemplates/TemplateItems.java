@@ -61,6 +61,7 @@ public final class TemplateItems {
         ItemStack item = new ItemStack(template.material(), Math.max(1, Math.min(64, amount)));
         ItemMeta meta = item.getItemMeta();
         meta.displayName(Component.text(template.displayName(), template.color()));
+        meta.setItemModel(new NamespacedKey(plugin, template.id() + "_template"));
         meta.lore(List.of(
                 Component.text("CustomTemplates", NamedTextColor.DARK_GRAY),
                 Component.text("Используется в кузнечном столе", NamedTextColor.GRAY)
