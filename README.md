@@ -46,7 +46,18 @@ JAR: `target/CustomTemplates-0.2.0-SNAPSHOT.jar`.
 
 `plugins/CustomTemplates/resource-pack/CustomTemplates-ResourcePack.zip`
 
-ZIP нужно загрузить на HTTPS-хостинг. Затем укажи URL в `plugins/CustomTemplates/config.yml`, включи `resource-pack.enabled: true` и перезапусти сервер. Плагин автоматически отправит пакет игроку при входе; SHA-1 вычисляется по локальному ZIP, если `resource-pack.sha1` оставлен пустым. `resource-pack.required` по умолчанию выключен.
+### Объединение с уже существующим серверным ресурс-паком
+
+Minecraft отправляет игрокам один серверный ZIP. Чтобы сохранить текущий пакет и добавить CustomTemplates:
+
+1. Скачай свой текущий серверный ресурс-пак с хостинга в формате ZIP.
+2. Положи оригинальный ZIP в `plugins/CustomTemplates/server-resource-pack.zip`.
+3. Оставь в конфигурации `resource-pack.merge-source: "server-resource-pack.zip"`.
+4. Перезапусти сервер. Плагин объединит файлы исходного ZIP и ресурсы CustomTemplates в `plugins/CustomTemplates/resource-pack/CustomTemplates-ResourcePack.zip`.
+5. Загрузи **объединённый** ZIP на хостинг вместо старого файла и скопируй его HTTPS-ссылку в `resource-pack.url`.
+6. Установи `resource-pack.enabled: true`. SHA-1 плагин вычислит сам, если `resource-pack.sha1` пустой.
+
+Исходный ZIP не изменяется. Файлы CustomTemplates добавляются в объединённый пакет; при совпадении одинаковых путей версия CustomTemplates заменит исходный файл с таким же путём. Поэтому после объединения проверь, нет ли конфликтов ресурсов.
 
 ## Статус проверки
 
