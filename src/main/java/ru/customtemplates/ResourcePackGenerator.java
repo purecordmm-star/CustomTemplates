@@ -97,17 +97,34 @@ public final class ResourcePackGenerator {
     }
 
     private static void addElytraEquipment(Map<String, byte[]> entries) throws IOException {
-        putText(entries, "assets/customtemplates/equipment/elytra_royal.json", """
-                {
-                  "wings": [
+        Map<String, Color> materials = Map.ofEntries(
+                Map.entry("iron", new Color(204, 208, 215)),
+                Map.entry("copper", new Color(219, 120, 67)),
+                Map.entry("gold", new Color(246, 197, 64)),
+                Map.entry("diamond", new Color(81, 220, 218)),
+                Map.entry("emerald", new Color(67, 190, 115)),
+                Map.entry("netherite", new Color(86, 69, 82)),
+                Map.entry("lapis", new Color(55, 87, 192)),
+                Map.entry("redstone", new Color(210, 50, 45)),
+                Map.entry("amethyst", new Color(169, 98, 216)),
+                Map.entry("quartz", new Color(235, 229, 218))
+        );
+        for (Map.Entry<String, Color> material : materials.entrySet()) {
+            String asset = "elytra_" + material.getKey();
+            String texture = material.getKey() + "_elytra";
+            putText(entries, "assets/customtemplates/equipment/" + asset + ".json", """
                     {
-                      "texture": "customtemplates:entity/equipment/wings/royal_elytra",
-                      "use_player_texture": false
+                      "wings": [
+                        {
+                          "texture": "customtemplates:entity/equipment/wings/%s",
+                          "use_player_texture": false
+                        }
+                      ]
                     }
-                  ]
-                }
-                """);
-        putPng(entries, "assets/customtemplates/textures/entity/equipment/wings/royal_elytra.png", createElytraTexture());
+                    """.formatted(texture));
+            putPng(entries, "assets/customtemplates/textures/entity/equipment/wings/" + texture + ".png",
+                    createElytraTexture(material.getValue()));
+        }
     }
 
     private static BufferedImage createTemplateIcon(String id) {
@@ -198,19 +215,20 @@ public final class ResourcePackGenerator {
         return image;
     }
 
-    private static BufferedImage createElytraTexture() {
+    private static BufferedImage createElytraTexture(Color trimColor) {
         BufferedImage image = new BufferedImage(64, 32, BufferedImage.TYPE_INT_ARGB);
         Graphics2D g = image.createGraphics();
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_OFF);
         g.setColor(new Color(45, 37, 58));
         g.fillRect(0, 0, 64, 32);
-        g.setColor(new Color(116, 68, 173));
-        g.setStroke(new BasicStroke(2));
+        g.setColor(trimColor.darker());
+        g.setStroke(new BasicStroke(3));
         g.drawLine(31, 4, 7, 25);
         g.drawLine(33, 4, 57, 25);
         g.drawLine(7, 25, 24, 27);
         g.drawLine(57, 25, 40, 27);
-        g.setColor(new Color(192, 146, 242));
+        g.setColor(trimColor);
+        g.setStroke(new BasicStroke(2));
         g.drawLine(31, 7, 14, 22);
         g.drawLine(33, 7, 50, 22);
         g.drawOval(27, 12, 10, 9);
