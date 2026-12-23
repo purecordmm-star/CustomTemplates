@@ -73,6 +73,7 @@ public final class ResourcePackGenerator {
                 """);
 
         addElytraEquipment(entries);
+        addTooltipStyle(entries);
         try (ZipOutputStream zip = new ZipOutputStream(Files.newOutputStream(zipPath))) {
             for (Map.Entry<String, byte[]> entry : entries.entrySet()) {
                 zip.putNextEntry(new ZipEntry(entry.getKey()));
@@ -163,17 +164,135 @@ public final class ResourcePackGenerator {
             String texture = material.getKey() + "_elytra";
             putText(entries, "assets/customtemplates/equipment/" + asset + ".json", """
                     {
-                      "wings": [
-                        {
-                          "texture": "customtemplates:entity/equipment/wings/%s",
-                          "use_player_texture": false
-                        }
-                      ]
+                      "layers": {
+                        "wings": [
+                          {
+                            "texture": "customtemplates:entity/equipment/wings/%s",
+                            "use_player_texture": false
+                          }
+                        ]
+                      }
                     }
                     """.formatted(texture));
             putPng(entries, "assets/customtemplates/textures/entity/equipment/wings/" + texture + ".png",
                     createElytraTexture(material.getValue()));
+
+            putText(entries, "assets/customtemplates/items/" + asset + ".json", """
+                    {
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "customtemplates:item/%s"
+                      }
+                    }
+                    """.formatted(asset));
+            putText(entries, "assets/customtemplates/models/item/" + asset + ".json", """
+                    {
+                      "parent": "minecraft:item/generated",
+                      "textures": {
+                        "layer0": "customtemplates:item/%s"
+                      }
+                    }
+                    """.formatted(asset));
+            putPng(entries, "assets/customtemplates/textures/item/" + asset + ".png",
+                    createElytraItemIcon(material.getValue()));
         }
+    }
+
+    private static void addTooltipStyle(Map<String, byte[]> entries) throws IOException {
+        putPng(entries, "assets/customtemplates/textures/gui/sprites/tooltip/ornate_background.png",
+                createTooltipBackground());
+        putPng(entries, "assets/customtemplates/textures/gui/sprites/tooltip/ornate_frame.png",
+                createTooltipFrame());
+        putText(entries, "assets/customtemplates/textures/gui/sprites/tooltip/ornate_background.png.mcmeta", """
+                {
+                  "gui": {
+                    "scaling": {
+                      "type": "nine_slice",
+                      "width": 64,
+                      "height": 64,
+                      "border": 7
+                    }
+                  }
+                }
+                """);
+        putText(entries, "assets/customtemplates/textures/gui/sprites/tooltip/ornate_frame.png.mcmeta", """
+                {
+                  "gui": {
+                    "scaling": {
+                      "type": "nine_slice",
+                      "width": 64,
+                      "height": 64,
+                      "border": 7
+                    }
+                  }
+                }
+                """);
+    }
+
+    private static BufferedImage createTooltipBackground() {
+        BufferedImage image = new BufferedImage(64, 64, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g = image.createGraphics();
+        g.setColor(new Color(18, 15, 13, 246));
+        g.fillRect(0, 0, 64, 64);
+        g.setColor(new Color(75, 53, 27, 150));
+        for (int y = 8; y < 64; y += 8) {
+            g.drawLine(8, y, 56, y);
+        }
+        g.setColor(new Color(115, 82, 38, 90));
+        g.drawRect(7, 7, 49, 49);
+        g.dispose();
+        return image;
+    }
+
+    private static BufferedImage createTooltipFrame() {
+        BufferedImage image = new BufferedImage(64, 64, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g = image.createGraphics();
+        g.setColor(new Color(0, 0, 0, 0));
+        g.fillRect(0, 0, 64, 64);
+        g.setColor(new Color(116, 77, 29, 255));
+        g.drawRect(1, 1, 61, 61);
+        g.setColor(new Color(239, 190, 89, 255));
+        g.drawRect(2, 2, 59, 59);
+        g.setColor(new Color(255, 224, 143, 255));
+        g.drawLine(8, 3, 55, 3);
+        g.drawLine(8, 60, 55, 60);
+        g.drawLine(3, 8, 3, 55);
+        g.drawLine(60, 8, 60, 55);
+        g.fillRect(5, 5, 3, 3);
+        g.fillRect(56, 5, 3, 3);
+        g.fillRect(5, 56, 3, 3);
+        g.fillRect(56, 56, 3, 3);
+        g.setColor(new Color(133, 87, 34, 255));
+        g.drawLine(10, 5, 16, 5);
+        g.drawLine(48, 5, 54, 5);
+        g.drawLine(10, 58, 16, 58);
+        g.drawLine(48, 58, 54, 58);
+        g.dispose();
+        return image;
+    }
+
+    private static BufferedImage createElytraItemIcon(Color trimColor) {
+        BufferedImage image = new BufferedImage(16, 16, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g = image.createGraphics();
+        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_OFF);
+        g.setColor(new Color(53, 43, 62));
+        g.fillRect(2, 3, 4, 10);
+        g.fillRect(10, 3, 4, 10);
+        g.fillRect(4, 6, 3, 7);
+        g.fillRect(9, 6, 3, 7);
+        g.setColor(trimColor.darker());
+        g.fillRect(3, 4, 2, 7);
+        g.fillRect(11, 4, 2, 7);
+        g.setColor(trimColor);
+        g.fillRect(4, 5, 1, 5);
+        g.fillRect(11, 5, 1, 5);
+        g.fillRect(5, 7, 2, 4);
+        g.fillRect(9, 7, 2, 4);
+        g.fillRect(7, 6, 2, 6);
+        g.setColor(new Color(255, 221, 130));
+        g.fillRect(7, 8, 2, 2);
+        g.dispose();
+        return image;
     }
 
     private static BufferedImage createTemplateIcon(String id) {
