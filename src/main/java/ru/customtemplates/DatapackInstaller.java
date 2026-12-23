@@ -7,6 +7,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.List;
 
 public final class DatapackInstaller {
@@ -31,23 +32,26 @@ public final class DatapackInstaller {
         Path target = datapacks.resolve("CustomTemplates");
 
         Files.createDirectories(target);
-        boolean changed = false;
+        Path versionFile = target.resolve(".customtemplates-version");
+        String version = plugin.getPluginMeta().getVersion();
+        String installedVersion = Files.exists(versionFile) ? Files.readString(versionFile).trim() : "";
+        if (version.equals(installedVersion)) {
+            return false;
+        }
+
         for (String resource : RESOURCES) {
             Path relative = Path.of(resource.substring("datapack/".length()));
             Path destination = target.resolve(relative);
             Files.createDirectories(destination.getParent());
 
-            if (Files.exists(destination)) {
-                continue;
-            }
             try (InputStream input = plugin.getResource(resource)) {
                 if (input == null) {
                     throw new IOException("Ресурс отсутствует в JAR: " + resource);
                 }
-                Files.copy(input, destination);
-                changed = true;
+                Files.copy(input, destination, StandardCopyOption.REPLACE_EXISTING);
             }
         }
-        return changed;
+        Files.writeString(versionFile, version + System.lineSeparator());
+        return true;
     }
 }
