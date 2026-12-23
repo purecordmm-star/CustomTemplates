@@ -10,6 +10,8 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.io.InputStream;
+import java.util.zip.ZipInputStream;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.zip.ZipEntry;
@@ -35,7 +37,17 @@ public final class ResourcePackGenerator {
         Path zipPath = outputDirectory.resolve("CustomTemplates-ResourcePack.zip");
 
         Map<String, byte[]> entries = new LinkedHashMap<>();
-        putText(entries, "pack.mcmeta", PACK_META);
+        Path sourcePack = resolveSourcePack(plugin);
+        boolean hasSourcePack = sourcePack != null && Files.isRegularFile(sourcePack);
+        if (hasSourcePack) {
+            int imported = importZip(sourcePack, entries);
+            plugin.getLogger().info("Объединение ресурс-паков: импортировано файлов из исходного ZIP: " + imported);
+        } else if (sourcePack != null) {
+            plugin.getLogger().warning("Исходный ресурс-пак не найден: " + sourcePack.toAbsolutePath()
+                    + ". Будет создан только пакет CustomTemplates.");
+        }
+
+        putTextIfAbsent(entries, "pack.mcmeta", PACK_META);
         addTemplateItem(entries, "royal", "knowledge_book");
         addTemplateItem(entries, "knight", "structure_void");
         addTemplateItem(entries, "dragon", "barrier");
@@ -69,6 +81,43 @@ public final class ResourcePackGenerator {
             }
         }
         return zipPath;
+    }
+
+    private static Path resolveSourcePack(CustomTemplatesPlugin plugin) {
+        String configured = plugin.getConfig().getString("resource-pack.merge-source", "server-resource-pack.zip");
+        if (configured == null || configured.isBlank()) return null;
+        Path configuredPath = Path.of(configured.trim());
+        return configuredPath.isAbsolute()
+                ? configuredPath.normalize()
+                : plugin.getDataFolder().toPath().resolve(configuredPath).normalize();
+    }
+
+    private static int importZip(Path source, Map<String, byte[]> entries) throws IOException {
+        int imported = 0;
+        try (InputStream file = Files.newInputStream(source);
+             ZipInputStream zip = new ZipInputStream(file)) {
+            ZipEntry entry;
+            while ((entry = zip.getNextEntry()) != null) {
+                String name = entry.getName().replace('\\\\', '/');
+                if (entry.isDirectory() || name.isBlank() || name.startsWith("/")
+                        || name.contains("../") || name.equals("..")) {
+                    zip.closeEntry();
+                    continue;
+                }
+                byte[] bytes = zip.readAllBytes();
+                entries.put(name, bytes);
+                imported++;
+                zip.closeEntry();
+            }
+        }
+        if (!entries.containsKey("pack.mcmeta")) {
+            throw new IOException("В исходном ZIP отсутствует pack.mcmeta: " + source);
+        }
+        return imported;
+    }
+
+    private static void putTextIfAbsent(Map<String, byte[]> entries, String path, String value) {
+        entries.putIfAbsent(path, value.getBytes(java.nio.charset.StandardCharsets.UTF_8));
     }
 
     private static void addTemplateItem(Map<String, byte[]> entries, String id, String vanillaItem) throws IOException {
