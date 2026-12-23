@@ -46,7 +46,7 @@ JAR: `target/CustomTemplates-0.1.0-SNAPSHOT.jar`.
 
 `plugins/CustomTemplates/resource-pack/CustomTemplates-ResourcePack.zip`
 
-ZIP нужно загрузить на HTTPS-хостинг и указать ссылку в настройках сервера или в конфигурации плагина. Автоматическую раздачу игрокам включим после настройки хостинга.
+ZIP нужно загрузить на HTTPS-хостинг. Затем укажи URL в `plugins/CustomTemplates/config.yml`, включи `resource-pack.enabled: true` и перезапусти сервер. Плагин автоматически отправит пакет игроку при входе; SHA-1 вычисляется по локальному ZIP, если `resource-pack.sha1` оставлен пустым. `resource-pack.required` по умолчанию выключен.
 
 ## Статус проверки
 
