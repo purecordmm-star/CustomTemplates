@@ -19,6 +19,7 @@ templates:
 resource-pack:
   generate: true
   enabled: false
+  required: false
   url: ""
   sha1: ""
 datapack:
