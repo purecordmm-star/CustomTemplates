@@ -9,8 +9,6 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
 
 import java.util.List;
-import java.util.Locale;
-import java.util.Map;
 
 public final class TemplateItems {
     public enum Template {
