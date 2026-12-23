@@ -18,6 +18,9 @@ templates:
     base-item: "LIGHT"
 resource-pack:
   generate: true
+  # Положи исходный ZIP сюда: plugins/CustomTemplates/server-resource-pack.zip
+  # Генератор объединит его с текстурами CustomTemplates.
+  merge-source: "server-resource-pack.zip"
   enabled: false
   required: false
   url: ""
