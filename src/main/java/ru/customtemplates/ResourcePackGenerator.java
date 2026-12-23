@@ -98,7 +98,7 @@ public final class ResourcePackGenerator {
              ZipInputStream zip = new ZipInputStream(file)) {
             ZipEntry entry;
             while ((entry = zip.getNextEntry()) != null) {
-                String name = entry.getName().replace('\\\\', '/');
+                String name = entry.getName().replace('\\', '/');
                 if (entry.isDirectory() || name.isBlank() || name.startsWith("/")
                         || name.contains("../") || name.equals("..")) {
                     zip.closeEntry();
