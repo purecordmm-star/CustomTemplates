@@ -29,15 +29,7 @@ public final class CustomTemplatesPlugin extends JavaPlugin {
                 boolean installed = DatapackInstaller.install(this);
                 if (installed) {
                     getLogger().info("Файлы datapack CustomTemplates установлены в основной мир.");
-                    Bukkit.getScheduler().runTask(this, () -> {
-                        try {
-                            Bukkit.reloadData();
-                            Bukkit.updateResources();
-                            getLogger().info("Datapack загружен, данные Minecraft обновлены.");
-                        } catch (Exception exception) {
-                            getLogger().warning("Не удалось перезагрузить datapack: " + exception.getMessage());
-                        }
-                    });
+                    getLogger().warning("Datapack добавлен после загрузки мира. Перезапустите сервер один раз, чтобы Minecraft зарегистрировал новые trim patterns.");
                 } else {
                     getLogger().info("Datapack CustomTemplates уже установлен; существующие файлы сохранены.");
                 }
