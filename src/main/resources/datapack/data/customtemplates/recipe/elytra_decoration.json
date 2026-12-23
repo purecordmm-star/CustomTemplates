@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smithing_transform",
+  "template": "minecraft:light",
+  "base": "minecraft:elytra",
+  "addition": "#minecraft:trim_materials",
+  "result": {
+    "id": "minecraft:elytra"
+  }
+}
