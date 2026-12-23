@@ -21,5 +21,6 @@ resource-pack:
   url: ""
   sha1: ""
 datapack:
-  auto-install: true
+  # Включим после добавления и проверки самого datapack.
+  auto-install: false
   directory: "CustomTemplates"
