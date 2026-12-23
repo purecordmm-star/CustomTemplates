@@ -17,7 +17,8 @@ public final class DatapackInstaller {
             "datapack/data/customtemplates/trim_pattern/dragon.json",
             "datapack/data/customtemplates/recipe/royal_armor_trim.json",
             "datapack/data/customtemplates/recipe/knight_armor_trim.json",
-            "datapack/data/customtemplates/recipe/dragon_armor_trim.json"
+            "datapack/data/customtemplates/recipe/dragon_armor_trim.json",
+            "datapack/data/customtemplates/recipe/elytra_decoration.json"
     );
 
     private DatapackInstaller() {
