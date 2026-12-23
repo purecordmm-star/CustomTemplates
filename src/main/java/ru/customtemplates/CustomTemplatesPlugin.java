@@ -1,10 +1,14 @@
 package ru.customtemplates;
 
+import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
+import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
 
+import java.io.IOException;
+import java.util.Locale;
 import java.util.Objects;
 
 public final class CustomTemplatesPlugin extends JavaPlugin {
@@ -15,10 +19,29 @@ public final class CustomTemplatesPlugin extends JavaPlugin {
     @Override
     public void onEnable() {
         saveDefaultConfig();
-        Objects.requireNonNull(getCommand("ctemplates"), "Команда ctemplates не объявлена в plugin.yml")
-                .setExecutor(this);
-        getLogger().info("CustomTemplates включён. Цель: Minecraft 1.21.11 / Paper.");
-        getLogger().info("Рецепты крафта не регистрируются — используйте CustomCraft.");
+        Objects.requireNonNull(getCommand("ctemplates"),
+                "Команда ctemplates не объявлена в plugin.yml").setExecutor(this);
+
+        if (getConfig().getBoolean("datapack.auto-install", true)) {
+            try {
+                DatapackInstaller.install(this);
+                getLogger().info("Datapack CustomTemplates установлен в основной мир.");
+                Bukkit.getScheduler().runTask(this, () -> {
+                    try {
+                        Bukkit.reloadData();
+                        Bukkit.updateResources();
+                        getLogger().info("Данные Minecraft перезагружены.");
+                    } catch (Exception exception) {
+                        getLogger().warning("Не удалось перезагрузить datapack: " + exception.getMessage());
+                    }
+                });
+            } catch (IOException exception) {
+                getLogger().severe("Не удалось установить datapack: " + exception.getMessage());
+            }
+        }
+
+        getLogger().info("CustomTemplates включён для Paper 1.21.11.");
+        getLogger().info("Рецепты крафта шаблонов не регистрируются — используйте CustomCraft.");
     }
 
     @Override
@@ -32,20 +55,62 @@ public final class CustomTemplatesPlugin extends JavaPlugin {
             sender.sendMessage(PREFIX + ChatColor.RED + "Недостаточно прав.");
             return true;
         }
+
         if (args.length == 0 || args[0].equalsIgnoreCase("info")) {
             sender.sendMessage(PREFIX + ChatColor.YELLOW + "Версия: " + getPluginMeta().getVersion());
             sender.sendMessage(PREFIX + "Minecraft: 1.21.11 (Paper)");
             sender.sendMessage(PREFIX + "Шаблоны: Королевский, Рыцарский, Драконий");
-            sender.sendMessage(PREFIX + "Элитры: отдельная система декора");
-            sender.sendMessage(PREFIX + "Крафты: настраиваются через CustomCraft");
+            sender.sendMessage(PREFIX + "Элитры: отдельная система декора (в разработке)");
+            sender.sendMessage(PREFIX + "Крафты шаблонов: CustomCraft");
+            sender.sendMessage(PREFIX + "Узоры брони: кузнечный стол");
             return true;
         }
+
+        if (args[0].equalsIgnoreCase("give")) {
+            if (args.length < 3) {
+                sender.sendMessage(PREFIX + "Использование: /ctemplates give <игрок> <royal|knight|dragon|elytra> [количество]");
+                return true;
+            }
+
+            Player target = Bukkit.getPlayerExact(args[1]);
+            if (target == null) {
+                sender.sendMessage(PREFIX + ChatColor.RED + "Игрок не найден или не в сети.");
+                return true;
+            }
+
+            TemplateItems.Template template = TemplateItems.Template.fromId(args[2].toLowerCase(Locale.ROOT));
+            if (template == null) {
+                sender.sendMessage(PREFIX + ChatColor.RED + "Неизвестный шаблон. Доступно: royal, knight, dragon, elytra.");
+                return true;
+            }
+
+            int amount = 1;
+            if (args.length >= 4) {
+                try {
+                    amount = Integer.parseInt(args[3]);
+                } catch (NumberFormatException exception) {
+                    sender.sendMessage(PREFIX + ChatColor.RED + "Количество должно быть числом.");
+                    return true;
+                }
+            }
+            if (amount < 1 || amount > 64) {
+                sender.sendMessage(PREFIX + ChatColor.RED + "Количество должно быть от 1 до 64.");
+                return true;
+            }
+
+            target.getInventory().addItem(TemplateItems.create(this, template, amount))
+                    .values().forEach(item -> target.getWorld().dropItemNaturally(target.getLocation(), item));
+            sender.sendMessage(PREFIX + ChatColor.GREEN + "Выдано: " + template.displayName() + " ×" + amount);
+            return true;
+        }
+
         if (args[0].equalsIgnoreCase("reload")) {
             reloadConfig();
             sender.sendMessage(PREFIX + ChatColor.GREEN + "Конфигурация перезагружена.");
             return true;
         }
-        sender.sendMessage(PREFIX + "Использование: /ctemplates <info|reload>");
+
+        sender.sendMessage(PREFIX + "Использование: /ctemplates <info|give|reload>");
         return true;
     }
 }
