@@ -1,0 +1,25 @@
+# Настройки CustomTemplates
+# Рецепты крафта настраиваются отдельно через CustomCraft.
+general:
+  language: ru_RU
+  debug: false
+templates:
+  royal:
+    display-name: "&6Королевский шаблон"
+    base-item: "VEX_ARMOR_TRIM_SMITHING_TEMPLATE"
+  knight:
+    display-name: "&fРыцарский шаблон"
+    base-item: "TIDE_ARMOR_TRIM_SMITHING_TEMPLATE"
+  dragon:
+    display-name: "&cДраконий шаблон"
+    base-item: "WARD_ARMOR_TRIM_SMITHING_TEMPLATE"
+  elytra:
+    display-name: "&5Шаблон узора элитр"
+    base-item: "SENTRY_ARMOR_TRIM_SMITHING_TEMPLATE"
+resource-pack:
+  enabled: false
+  url: ""
+  sha1: ""
+datapack:
+  auto-install: true
+  directory: "CustomTemplates"
