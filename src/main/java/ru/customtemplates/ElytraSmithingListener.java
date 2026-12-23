@@ -103,6 +103,8 @@ public final class ElytraSmithingListener implements Listener {
         equippable.setSwappable(true);
         equippable.setEquipOnInteract(true);
         meta.setEquippable(equippable);
+        meta.setItemModel(new NamespacedKey(plugin, "elytra_" + materialId));
+        meta.setTooltipStyle(new NamespacedKey(plugin, "ornate"));
         meta.getPersistentDataContainer().set(decoratedKey, PersistentDataType.STRING, "royal:" + materialId);
         meta.displayName(Component.text("Королевские элитры", NamedTextColor.LIGHT_PURPLE));
         meta.lore(java.util.List.of(
