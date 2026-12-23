@@ -1,5 +1,5 @@
 name: CustomTemplates
-version: 0.1.0-SNAPSHOT
+version: 0.2.0-SNAPSHOT
 main: ru.customtemplates.CustomTemplatesPlugin
 api-version: '1.21'
 author: purecordmm-star
