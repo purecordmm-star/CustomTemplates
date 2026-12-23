@@ -26,17 +26,21 @@ public final class CustomTemplatesPlugin extends JavaPlugin {
 
         if (getConfig().getBoolean("datapack.auto-install", true)) {
             try {
-                DatapackInstaller.install(this);
-                getLogger().info("Datapack CustomTemplates установлен в основной мир.");
-                Bukkit.getScheduler().runTask(this, () -> {
-                    try {
-                        Bukkit.reloadData();
-                        Bukkit.updateResources();
-                        getLogger().info("Данные Minecraft перезагружены.");
-                    } catch (Exception exception) {
-                        getLogger().warning("Не удалось перезагрузить datapack: " + exception.getMessage());
-                    }
-                });
+                boolean installed = DatapackInstaller.install(this);
+                if (installed) {
+                    getLogger().info("Файлы datapack CustomTemplates установлены в основной мир.");
+                    Bukkit.getScheduler().runTask(this, () -> {
+                        try {
+                            Bukkit.reloadData();
+                            Bukkit.updateResources();
+                            getLogger().info("Datapack загружен, данные Minecraft обновлены.");
+                        } catch (Exception exception) {
+                            getLogger().warning("Не удалось перезагрузить datapack: " + exception.getMessage());
+                        }
+                    });
+                } else {
+                    getLogger().info("Datapack CustomTemplates уже установлен; существующие файлы сохранены.");
+                }
             } catch (IOException exception) {
                 getLogger().severe("Не удалось установить datapack: " + exception.getMessage());
             }
