@@ -8,6 +8,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.IOException;
+import java.nio.file.Path;
 import java.util.Locale;
 import java.util.Objects;
 
@@ -21,6 +22,7 @@ public final class CustomTemplatesPlugin extends JavaPlugin {
         saveDefaultConfig();
         Objects.requireNonNull(getCommand("ctemplates"),
                 "Команда ctemplates не объявлена в plugin.yml").setExecutor(this);
+        getServer().getPluginManager().registerEvents(new ElytraSmithingListener(this), this);
 
         if (getConfig().getBoolean("datapack.auto-install", true)) {
             try {
@@ -37,6 +39,15 @@ public final class CustomTemplatesPlugin extends JavaPlugin {
                 });
             } catch (IOException exception) {
                 getLogger().severe("Не удалось установить datapack: " + exception.getMessage());
+            }
+        }
+
+        if (getConfig().getBoolean("resource-pack.generate", true)) {
+            try {
+                Path pack = ResourcePackGenerator.generate(this);
+                getLogger().info("Ресурс-пак создан: " + pack.toAbsolutePath());
+            } catch (IOException exception) {
+                getLogger().severe("Не удалось создать ресурс-пак: " + exception.getMessage());
             }
         }
 
@@ -60,7 +71,7 @@ public final class CustomTemplatesPlugin extends JavaPlugin {
             sender.sendMessage(PREFIX + ChatColor.YELLOW + "Версия: " + getPluginMeta().getVersion());
             sender.sendMessage(PREFIX + "Minecraft: 1.21.11 (Paper)");
             sender.sendMessage(PREFIX + "Шаблоны: Королевский, Рыцарский, Драконий");
-            sender.sendMessage(PREFIX + "Элитры: отдельная система декора (в разработке)");
+            sender.sendMessage(PREFIX + "Элитры: отдельная система декора");
             sender.sendMessage(PREFIX + "Крафты шаблонов: CustomCraft");
             sender.sendMessage(PREFIX + "Узоры брони: кузнечный стол");
             return true;
