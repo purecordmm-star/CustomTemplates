@@ -1,0 +1,234 @@
+package ru.customtemplates;
+
+import javax.imageio.ImageIO;
+import java.awt.BasicStroke;
+import java.awt.Color;
+import java.awt.Graphics2D;
+import java.awt.RenderingHints;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
+
+public final class ResourcePackGenerator {
+    private static final String PACK_META = """
+            {
+              "pack": {
+                "description": "CustomTemplates — узоры брони и элитр",
+                "min_format": [75, 0],
+                "max_format": 75
+              }
+            }
+            """;
+
+    private ResourcePackGenerator() {
+    }
+
+    public static Path generate(CustomTemplatesPlugin plugin) throws IOException {
+        Path outputDirectory = plugin.getDataFolder().toPath().resolve("resource-pack");
+        Files.createDirectories(outputDirectory);
+        Path zipPath = outputDirectory.resolve("CustomTemplates-ResourcePack.zip");
+
+        Map<String, byte[]> entries = new LinkedHashMap<>();
+        putText(entries, "pack.mcmeta", PACK_META);
+        addTemplateItem(entries, "royal", "vex_armor_trim_smithing_template");
+        addTemplateItem(entries, "knight", "tide_armor_trim_smithing_template");
+        addTemplateItem(entries, "dragon", "ward_armor_trim_smithing_template");
+        addTemplateItem(entries, "elytra", "sentry_armor_trim_smithing_template");
+
+        addTrim(entries, "royal", 0);
+        addTrim(entries, "knight", 1);
+        addTrim(entries, "dragon", 2);
+
+        putText(entries, "assets/customtemplates/lang/ru_ru.json", """
+                {
+                  "trim_pattern.customtemplates.royal": "Королевский",
+                  "trim_pattern.customtemplates.knight": "Рыцарский",
+                  "trim_pattern.customtemplates.dragon": "Драконий"
+                }
+                """);
+        putText(entries, "assets/customtemplates/lang/en_us.json", """
+                {
+                  "trim_pattern.customtemplates.royal": "Royal",
+                  "trim_pattern.customtemplates.knight": "Knight",
+                  "trim_pattern.customtemplates.dragon": "Dragon"
+                }
+                """);
+
+        addElytraEquipment(entries);
+        try (ZipOutputStream zip = new ZipOutputStream(Files.newOutputStream(zipPath))) {
+            for (Map.Entry<String, byte[]> entry : entries.entrySet()) {
+                zip.putNextEntry(new ZipEntry(entry.getKey()));
+                zip.write(entry.getValue());
+                zip.closeEntry();
+            }
+        }
+        return zipPath;
+    }
+
+    private static void addTemplateItem(Map<String, byte[]> entries, String id, String vanillaItem) throws IOException {
+        putText(entries, "assets/minecraft/items/" + vanillaItem + ".json", """
+                {
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "customtemplates:item/%s_template"
+                  }
+                }
+                """.formatted(id));
+        putText(entries, "assets/customtemplates/models/item/" + id + "_template.json", """
+                {
+                  "parent": "minecraft:item/generated",
+                  "textures": {
+                    "layer0": "customtemplates:item/%s_template"
+                  }
+                }
+                """.formatted(id));
+        putPng(entries, "assets/customtemplates/textures/item/" + id + "_template.png", createTemplateIcon(id));
+    }
+
+    private static void addTrim(Map<String, byte[]> entries, String id, int style) throws IOException {
+        putPng(entries, "assets/customtemplates/textures/trims/entity/humanoid/" + id + ".png", createTrimMask(style, false));
+        putPng(entries, "assets/customtemplates/textures/trims/entity/humanoid_leggings/" + id + ".png", createTrimMask(style, true));
+    }
+
+    private static void addElytraEquipment(Map<String, byte[]> entries) throws IOException {
+        putText(entries, "assets/customtemplates/equipment/elytra_royal.json", """
+                {
+                  "wings": [
+                    {
+                      "texture": "customtemplates:entity/equipment/wings/royal_elytra",
+                      "use_player_texture": false
+                    }
+                  ]
+                }
+                """);
+        putPng(entries, "assets/customtemplates/textures/entity/equipment/wings/royal_elytra.png", createElytraTexture());
+    }
+
+    private static BufferedImage createTemplateIcon(String id) {
+        BufferedImage image = new BufferedImage(16, 16, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g = image.createGraphics();
+        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_OFF);
+        Color metal = switch (id) {
+            case "royal" -> new Color(238, 183, 63);
+            case "knight" -> new Color(190, 198, 207);
+            case "dragon" -> new Color(177, 53, 48);
+            default -> new Color(148, 88, 207);
+        };
+        Color shade = metal.darker();
+        g.setColor(shade);
+        g.fillRect(4, 2, 8, 3);
+        g.fillRect(2, 5, 3, 7);
+        g.fillRect(11, 5, 3, 7);
+        g.setColor(metal);
+        g.fillRect(5, 3, 6, 2);
+        g.fillRect(3, 6, 2, 5);
+        g.fillRect(11, 6, 2, 5);
+        g.fillRect(5, 10, 2, 3);
+        g.fillRect(9, 10, 2, 3);
+        g.setColor(new Color(255, 230, 160));
+        g.fillRect(7, 5, 2, 2);
+        if (id.equals("royal") || id.equals("dragon")) {
+            g.setColor(new Color(190, 35, 44));
+            g.fillRect(7, 7, 2, 2);
+        }
+        g.dispose();
+        return image;
+    }
+
+    private static BufferedImage createTrimMask(int style, boolean leggings) {
+        BufferedImage image = new BufferedImage(64, 64, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g = image.createGraphics();
+        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_OFF);
+        g.setColor(new Color(255, 255, 255, 255));
+        g.setStroke(new BasicStroke(3, BasicStroke.CAP_SQUARE, BasicStroke.JOIN_MITER));
+
+        if (style == 0) {
+            // Королевский: симметричная корона-медальон и тонкие боковые завитки.
+            g.drawLine(18, 8, 25, 16); g.drawLine(25, 16, 32, 8);
+            g.drawLine(32, 8, 39, 16); g.drawLine(39, 16, 46, 8);
+            g.drawLine(18, 8, 21, 22); g.drawLine(46, 8, 43, 22);
+            g.drawLine(21, 22, 43, 22);
+            g.drawOval(27, 24, 10, 10);
+            g.drawLine(32, 34, 32, 48);
+            g.drawLine(24, 40, 32, 48); g.drawLine(40, 40, 32, 48);
+            g.drawLine(15, 28, 22, 36); g.drawLine(49, 28, 42, 36);
+            g.drawLine(15, 28, 11, 39); g.drawLine(49, 28, 53, 39);
+        } else if (style == 1) {
+            // Рыцарский: щит с лаконичным крестом и обрамлением.
+            g.drawLine(20, 10, 44, 10); g.drawLine(20, 10, 20, 29);
+            g.drawLine(44, 10, 44, 29); g.drawLine(20, 29, 32, 43);
+            g.drawLine(44, 29, 32, 43);
+            g.drawLine(32, 12, 32, 36); g.drawLine(23, 24, 41, 24);
+            g.drawLine(13, 14, 18, 20); g.drawLine(51, 14, 46, 20);
+            g.drawLine(13, 14, 10, 28); g.drawLine(51, 14, 54, 28);
+            g.drawLine(10, 28, 16, 36); g.drawLine(54, 28, 48, 36);
+            g.drawLine(16, 36, 22, 40); g.drawLine(48, 36, 42, 40);
+        } else {
+            // Драконий: угловатая голова дракона и рёбра крыльев.
+            g.drawLine(32, 8, 24, 17); g.drawLine(24, 17, 18, 15);
+            g.drawLine(18, 15, 21, 27); g.drawLine(21, 27, 28, 32);
+            g.drawLine(28, 32, 32, 43); g.drawLine(32, 43, 36, 32);
+            g.drawLine(36, 32, 43, 27); g.drawLine(43, 27, 46, 15);
+            g.drawLine(46, 15, 40, 17); g.drawLine(40, 17, 32, 8);
+            g.drawLine(24, 17, 13, 10); g.drawLine(13, 10, 16, 26);
+            g.drawLine(16, 26, 28, 37);
+            g.drawLine(40, 17, 51, 10); g.drawLine(51, 10, 48, 26);
+            g.drawLine(48, 26, 36, 37);
+            g.drawLine(27, 21, 30, 24); g.drawLine(37, 21, 34, 24);
+        }
+
+        if (leggings) {
+            g.drawLine(10, 52, 25, 58);
+            g.drawLine(54, 52, 39, 58);
+            g.drawLine(25, 58, 32, 54);
+            g.drawLine(39, 58, 32, 54);
+        } else {
+            g.drawLine(8, 50, 20, 56);
+            g.drawLine(56, 50, 44, 56);
+            g.drawLine(20, 56, 32, 60);
+            g.drawLine(44, 56, 32, 60);
+        }
+        g.dispose();
+        return image;
+    }
+
+    private static BufferedImage createElytraTexture() {
+        BufferedImage image = new BufferedImage(64, 32, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g = image.createGraphics();
+        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_OFF);
+        g.setColor(new Color(45, 37, 58));
+        g.fillRect(0, 0, 64, 32);
+        g.setColor(new Color(116, 68, 173));
+        g.setStroke(new BasicStroke(2));
+        g.drawLine(31, 4, 7, 25);
+        g.drawLine(33, 4, 57, 25);
+        g.drawLine(7, 25, 24, 27);
+        g.drawLine(57, 25, 40, 27);
+        g.setColor(new Color(192, 146, 242));
+        g.drawLine(31, 7, 14, 22);
+        g.drawLine(33, 7, 50, 22);
+        g.drawOval(27, 12, 10, 9);
+        g.setColor(new Color(226, 183, 83));
+        g.fillRect(30, 15, 4, 3);
+        g.dispose();
+        return image;
+    }
+
+    private static void putText(Map<String, byte[]> entries, String path, String text) {
+        entries.put(path, text.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+    }
+
+    private static void putPng(Map<String, byte[]> entries, String path, BufferedImage image) throws IOException {
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        if (!ImageIO.write(image, "png", output)) {
+            throw new IOException("Не удалось создать PNG: " + path);
+        }
+        entries.put(path, output.toByteArray());
+    }
+}
