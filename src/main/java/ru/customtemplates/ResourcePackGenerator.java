@@ -48,10 +48,10 @@ public final class ResourcePackGenerator {
         }
 
         putTextIfAbsent(entries, "pack.mcmeta", PACK_META);
-        addTemplateItem(entries, "royal", "knowledge_book");
-        addTemplateItem(entries, "knight", "structure_void");
-        addTemplateItem(entries, "dragon", "barrier");
-        addTemplateItem(entries, "elytra", "light");
+        addTemplateItem(entries, "royal");
+        addTemplateItem(entries, "knight");
+        addTemplateItem(entries, "dragon");
+        addTemplateItem(entries, "elytra");
 
         addTrim(entries, "royal", 0);
         addTrim(entries, "knight", 1);
@@ -120,8 +120,8 @@ public final class ResourcePackGenerator {
         entries.putIfAbsent(path, value.getBytes(java.nio.charset.StandardCharsets.UTF_8));
     }
 
-    private static void addTemplateItem(Map<String, byte[]> entries, String id, String vanillaItem) throws IOException {
-        putText(entries, "assets/minecraft/items/" + vanillaItem + ".json", """
+    private static void addTemplateItem(Map<String, byte[]> entries, String id) throws IOException {
+        putText(entries, "assets/customtemplates/items/" + id + "_template.json", """
                 {
                   "model": {
                     "type": "minecraft:model",
