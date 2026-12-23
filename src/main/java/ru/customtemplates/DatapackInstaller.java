@@ -32,7 +32,7 @@ public final class DatapackInstaller {
         Path target = datapacks.resolve("CustomTemplates");
 
         Files.createDirectories(target);
-        Path versionFile = target.resolve(".customtemplates-version");
+        Path versionFile = plugin.getDataFolder().toPath().resolve("datapack-version.txt");
         String version = plugin.getPluginMeta().getVersion();
         String installedVersion = Files.exists(versionFile) ? Files.readString(versionFile).trim() : "";
         if (version.equals(installedVersion)) {
