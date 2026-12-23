@@ -17,6 +17,7 @@ templates:
     display-name: "&5Шаблон узора элитр"
     base-item: "SENTRY_ARMOR_TRIM_SMITHING_TEMPLATE"
 resource-pack:
+  generate: true
   enabled: false
   url: ""
   sha1: ""
