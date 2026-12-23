@@ -1,7 +1,7 @@
 {
   "type": "minecraft:smithing_trim",
-  "template": { "item": "minecraft:barrier" },
-  "base": { "tag": "minecraft:trimmable_armor" },
-  "addition": { "tag": "minecraft:trim_materials" },
+  "template": "minecraft:barrier",
+  "base": "#minecraft:trimmable_armor",
+  "addition": "#minecraft:trim_materials",
   "pattern": "customtemplates:dragon"
 }
