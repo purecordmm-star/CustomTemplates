@@ -36,10 +36,10 @@ public final class ResourcePackGenerator {
 
         Map<String, byte[]> entries = new LinkedHashMap<>();
         putText(entries, "pack.mcmeta", PACK_META);
-        addTemplateItem(entries, "royal", "vex_armor_trim_smithing_template");
-        addTemplateItem(entries, "knight", "tide_armor_trim_smithing_template");
-        addTemplateItem(entries, "dragon", "ward_armor_trim_smithing_template");
-        addTemplateItem(entries, "elytra", "sentry_armor_trim_smithing_template");
+        addTemplateItem(entries, "royal", "knowledge_book");
+        addTemplateItem(entries, "knight", "structure_void");
+        addTemplateItem(entries, "dragon", "barrier");
+        addTemplateItem(entries, "elytra", "light");
 
         addTrim(entries, "royal", 0);
         addTrim(entries, "knight", 1);
