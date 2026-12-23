@@ -1,0 +1,8 @@
+{
+  "asset_id": "customtemplates:dragon",
+  "description": {
+    "translate": "trim_pattern.customtemplates.dragon",
+    "fallback": "Драконий"
+  },
+  "decal": false
+}
