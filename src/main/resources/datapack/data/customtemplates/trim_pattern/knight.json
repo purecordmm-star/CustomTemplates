@@ -1,0 +1,8 @@
+{
+  "asset_id": "customtemplates:knight",
+  "description": {
+    "translate": "trim_pattern.customtemplates.knight",
+    "fallback": "Рыцарский"
+  },
+  "decal": false
+}
