@@ -62,6 +62,7 @@ public final class TemplateItems {
         ItemMeta meta = item.getItemMeta();
         meta.displayName(Component.text(template.displayName(), template.color()));
         meta.setItemModel(new NamespacedKey(plugin, template.id() + "_template"));
+        meta.setTooltipStyle(new NamespacedKey(plugin, "ornate"));
         meta.lore(List.of(
                 Component.text("CustomTemplates", NamedTextColor.DARK_GRAY),
                 Component.text("Используется в кузнечном столе", NamedTextColor.GRAY)
