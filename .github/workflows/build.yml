@@ -5,22 +5,41 @@ on:
   pull_request:
     branches: [ "main" ]
   workflow_dispatch:
+
 permissions:
   contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
       - name: Set up Java 21
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '21'
           cache: maven
-      - name: Build plugin
-        run: mvn --batch-mode --no-transfer-progress clean package
+
+      - name: Validate datapack JSON
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          datapack = Path("src/main/resources/datapack")
+          for path in sorted(datapack.rglob("*.json")):
+              json.loads(path.read_text(encoding="utf-8"))
+              print(f"OK: {path}")
+          json.loads((datapack / "pack.mcmeta").read_text(encoding="utf-8"))
+          print("OK: pack.mcmeta")
+          PY
+
+      - name: Build and verify plugin
+        run: mvn --batch-mode --no-transfer-progress clean verify
+
       - name: Upload JAR
         uses: actions/upload-artifact@v4
         with:
