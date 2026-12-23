@@ -1,0 +1,8 @@
+{
+  "asset_id": "customtemplates:royal",
+  "description": {
+    "translate": "trim_pattern.customtemplates.royal",
+    "fallback": "Королевский"
+  },
+  "decal": false
+}
