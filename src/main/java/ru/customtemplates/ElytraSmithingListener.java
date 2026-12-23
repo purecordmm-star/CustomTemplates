@@ -57,7 +57,7 @@ public final class ElytraSmithingListener implements Listener {
             return;
         }
 
-        Inventory inventory = event.getInventory();
+        Inventory inventory = event.getView().getTopInventory();
         ItemStack templateItem = inventory.getItem(0);
         ItemStack baseItem = inventory.getItem(1);
         ItemStack materialItem = inventory.getItem(2);
