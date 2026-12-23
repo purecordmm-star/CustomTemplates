@@ -141,8 +141,8 @@ public final class ResourcePackGenerator {
     }
 
     private static void addTrim(Map<String, byte[]> entries, String id, int style) throws IOException {
-        putPng(entries, "assets/customtemplates/textures/trims/entity/humanoid/" + id + ".png", createTrimMask(style, false));
-        putPng(entries, "assets/customtemplates/textures/trims/entity/humanoid_leggings/" + id + ".png", createTrimMask(style, true));
+        putPng(entries, "assets/customtemplates/textures/trims/models/armor/" + id + ".png", createTrimMask(style, false));
+        putPng(entries, "assets/customtemplates/textures/trims/models/armor/" + id + ".png", createTrimMask(style, true));
     }
 
     private static void addElytraEquipment(Map<String, byte[]> entries) throws IOException {
