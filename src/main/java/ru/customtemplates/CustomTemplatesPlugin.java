@@ -101,8 +101,9 @@ public final class CustomTemplatesPlugin extends JavaPlugin {
                     return true;
                 }
             }
-            if (amount < 1 || amount > 64) {
-                sender.sendMessage(PREFIX + ChatColor.RED + "Количество должно быть от 1 до 64.");
+            int maxAmount = Math.min(64, template.material().getMaxStackSize());
+            if (amount < 1 || amount > maxAmount) {
+                sender.sendMessage(PREFIX + ChatColor.RED + "Для этого шаблона допустимо количество от 1 до " + maxAmount + ".");
                 return true;
             }
 
