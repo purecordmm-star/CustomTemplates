@@ -14,10 +14,10 @@ import java.util.Map;
 
 public final class TemplateItems {
     public enum Template {
-        ROYAL("royal", Material.VEX_ARMOR_TRIM_SMITHING_TEMPLATE, "Королевский шаблон", NamedTextColor.GOLD),
-        KNIGHT("knight", Material.TIDE_ARMOR_TRIM_SMITHING_TEMPLATE, "Рыцарский шаблон", NamedTextColor.GRAY),
-        DRAGON("dragon", Material.WARD_ARMOR_TRIM_SMITHING_TEMPLATE, "Драконий шаблон", NamedTextColor.RED),
-        ELYTRA("elytra", Material.SENTRY_ARMOR_TRIM_SMITHING_TEMPLATE, "Шаблон для элитр", NamedTextColor.LIGHT_PURPLE);
+        ROYAL("royal", Material.KNOWLEDGE_BOOK, "Королевский шаблон", NamedTextColor.GOLD),
+        KNIGHT("knight", Material.STRUCTURE_VOID, "Рыцарский шаблон", NamedTextColor.GRAY),
+        DRAGON("dragon", Material.BARRIER, "Драконий шаблон", NamedTextColor.RED),
+        ELYTRA("elytra", Material.LIGHT, "Шаблон для элитр", NamedTextColor.LIGHT_PURPLE);
 
         private final String id;
         private final Material material;
