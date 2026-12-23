@@ -1,5 +1,5 @@
 # Настройки CustomTemplates
-# Рецепты крафта настраиваются отдельно через CustomCraft.
+# Рецепты крафта шаблонов настраиваются отдельно через CustomCraft.
 general:
   language: ru_RU
   debug: false
@@ -21,6 +21,5 @@ resource-pack:
   url: ""
   sha1: ""
 datapack:
-  # Включим после добавления и проверки самого datapack.
-  auto-install: false
+  auto-install: true
   directory: "CustomTemplates"
