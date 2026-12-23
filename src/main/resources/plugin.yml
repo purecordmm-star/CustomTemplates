@@ -1,0 +1,16 @@
+name: CustomTemplates
+version: 0.1.0-SNAPSHOT
+main: ru.customtemplates.CustomTemplatesPlugin
+api-version: '1.21'
+author: purecordmm-star
+description: Custom armor trim patterns and elytra decoration.
+commands:
+  ctemplates:
+    description: Управление CustomTemplates
+    usage: /ctemplates <info|reload>
+    aliases: [customtemplates, ct]
+    permission: customtemplates.admin
+permissions:
+  customtemplates.admin:
+    description: Доступ к административным командам CustomTemplates
+    default: op
