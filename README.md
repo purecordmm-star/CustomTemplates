@@ -16,11 +16,11 @@ Paper-плагин и лёгкий ресурс-пак для Minecraft Java 1.2
 
 Рецепты создания самих четырёх шаблонов не входят в проект. Их нужно настроить через CustomCraft.
 
-Для CustomCraft используй предметы:
-- Королевский: `minecraft:vex_armor_trim_smithing_template`, имя `Королевский шаблон`.
-- Рыцарский: `minecraft:tide_armor_trim_smithing_template`, имя `Рыцарский шаблон`.
-- Драконий: `minecraft:ward_armor_trim_smithing_template`, имя `Драконий шаблон`.
-- Элитры: `minecraft:sentry_armor_trim_smithing_template`, имя `Шаблон для элитр`.
+Для CustomCraft используй предметы (они не конфликтуют с ванильными шаблонами):
+- Королевский: `minecraft:knowledge_book`, имя `Королевский шаблон`.
+- Рыцарский: `minecraft:structure_void`, имя `Рыцарский шаблон`.
+- Драконий: `minecraft:barrier`, имя `Драконий шаблон`.
+- Элитры: `minecraft:light`, имя `Шаблон для элитр`.
 
 Узор брони использует отдельный smithing recipe datapack. Это рецепт применения, не рецепт создания шаблона.
 
