@@ -48,7 +48,7 @@ public final class ElytraSmithingListener implements Listener {
             return;
         }
 
-        event.setResult(createDecoratedElytra(baseItem));
+        event.setResult(createDecoratedElytra(baseItem, materialItem));
     }
 
     @EventHandler(priority = EventPriority.HIGHEST)
@@ -70,7 +70,7 @@ public final class ElytraSmithingListener implements Listener {
 
         event.setCancelled(true);
         Player player = (Player) event.getWhoClicked();
-        ItemStack result = createDecoratedElytra(baseItem);
+        ItemStack result = createDecoratedElytra(baseItem, materialItem);
 
         if (event.isShiftClick()) {
             if (player.getInventory().firstEmpty() == -1) {
@@ -92,24 +92,42 @@ public final class ElytraSmithingListener implements Listener {
         player.playSound(player.getLocation(), Sound.BLOCK_SMITHING_TABLE_USE, 1.0f, 1.0f);
     }
 
-    private ItemStack createDecoratedElytra(ItemStack base) {
+    private ItemStack createDecoratedElytra(ItemStack base, ItemStack material) {
         ItemStack result = base.clone();
         ItemMeta meta = result.getItemMeta();
         EquippableComponent equippable = meta.getEquippable();
         equippable.setSlot(org.bukkit.inventory.EquipmentSlot.CHEST);
-        equippable.setModel(new NamespacedKey(plugin, "elytra_royal"));
+        String materialId = getMaterialId(material.getType());
+        equippable.setModel(new NamespacedKey(plugin, "elytra_" + materialId));
         equippable.setEquipSound(Sound.ITEM_ARMOR_EQUIP_ELYTRA);
         equippable.setSwappable(true);
         equippable.setEquipOnInteract(true);
         meta.setEquippable(equippable);
-        meta.getPersistentDataContainer().set(decoratedKey, PersistentDataType.STRING, "royal");
+        meta.getPersistentDataContainer().set(decoratedKey, PersistentDataType.STRING, "royal:" + materialId);
         meta.displayName(Component.text("Королевские элитры", NamedTextColor.LIGHT_PURPLE));
         meta.lore(java.util.List.of(
                 Component.text("Узор: Королевский", NamedTextColor.GRAY),
+                Component.text("Материал: " + materialId, NamedTextColor.GRAY),
                 Component.text("CustomTemplates", NamedTextColor.DARK_GRAY)
         ));
         result.setItemMeta(meta);
         return result;
+    }
+
+    private String getMaterialId(Material material) {
+        return switch (material) {
+            case IRON_INGOT -> "iron";
+            case COPPER_INGOT -> "copper";
+            case GOLD_INGOT -> "gold";
+            case DIAMOND -> "diamond";
+            case EMERALD -> "emerald";
+            case NETHERITE_INGOT -> "netherite";
+            case LAPIS_LAZULI -> "lapis";
+            case REDSTONE -> "redstone";
+            case AMETHYST_SHARD -> "amethyst";
+            case QUARTZ -> "quartz";
+            default -> "gold";
+        };
     }
 
     private boolean isTrimMaterial(ItemStack item) {
