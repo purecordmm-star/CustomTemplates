@@ -131,6 +131,7 @@ public final class ResourcePackGenerator {
         BufferedImage image = new BufferedImage(16, 16, BufferedImage.TYPE_INT_ARGB);
         Graphics2D g = image.createGraphics();
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_OFF);
+
         Color metal = switch (id) {
             case "royal" -> new Color(238, 183, 63);
             case "knight" -> new Color(190, 198, 207);
@@ -138,22 +139,73 @@ public final class ResourcePackGenerator {
             default -> new Color(148, 88, 207);
         };
         Color shade = metal.darker();
-        g.setColor(shade);
-        g.fillRect(4, 2, 8, 3);
-        g.fillRect(2, 5, 3, 7);
-        g.fillRect(11, 5, 3, 7);
-        g.setColor(metal);
-        g.fillRect(5, 3, 6, 2);
-        g.fillRect(3, 6, 2, 5);
-        g.fillRect(11, 6, 2, 5);
-        g.fillRect(5, 10, 2, 3);
-        g.fillRect(9, 10, 2, 3);
-        g.setColor(new Color(255, 230, 160));
-        g.fillRect(7, 5, 2, 2);
-        if (id.equals("royal") || id.equals("dragon")) {
-            g.setColor(new Color(190, 35, 44));
-            g.fillRect(7, 7, 2, 2);
+        Color highlight = metal.brighter();
+
+        if (id.equals("royal")) {
+            // Королевская корона с тремя зубцами и рубином.
+            g.setColor(shade);
+            g.fillRect(2, 6, 2, 5);
+            g.fillRect(6, 3, 2, 8);
+            g.fillRect(12, 6, 2, 5);
+            g.fillRect(3, 9, 10, 4);
+            g.setColor(metal);
+            g.fillRect(3, 7, 2, 3);
+            g.fillRect(7, 4, 2, 6);
+            g.fillRect(11, 7, 2, 3);
+            g.fillRect(4, 10, 8, 2);
+            g.setColor(highlight);
+            g.fillRect(3, 7, 1, 2);
+            g.fillRect(7, 4, 1, 2);
+            g.setColor(new Color(184, 37, 48));
+            g.fillRect(7, 8, 2, 2);
+        } else if (id.equals("knight")) {
+            // Рыцарский щит с серебряным крестом.
+            g.setColor(shade);
+            g.fillRect(3, 2, 10, 8);
+            g.fillRect(4, 10, 8, 2);
+            g.fillRect(6, 12, 4, 2);
+            g.setColor(metal);
+            g.fillRect(4, 3, 8, 6);
+            g.fillRect(5, 9, 6, 2);
+            g.fillRect(7, 11, 2, 2);
+            g.setColor(highlight);
+            g.fillRect(7, 3, 2, 8);
+            g.fillRect(5, 6, 6, 2);
+        } else if (id.equals("dragon")) {
+            // Драконий знак с рогами и раскрытыми крыльями.
+            g.setColor(shade);
+            g.fillRect(6, 4, 4, 7);
+            g.fillRect(3, 5, 3, 5);
+            g.fillRect(10, 5, 3, 5);
+            g.fillRect(2, 2, 3, 4);
+            g.fillRect(11, 2, 3, 4);
+            g.setColor(metal);
+            g.fillRect(7, 5, 2, 6);
+            g.fillRect(4, 6, 2, 3);
+            g.fillRect(10, 6, 2, 3);
+            g.fillRect(3, 3, 2, 2);
+            g.fillRect(11, 3, 2, 2);
+            g.setColor(new Color(255, 115, 86));
+            g.fillRect(7, 6, 1, 2);
+        } else {
+            // Парные крылья элитр с центральным соединением.
+            g.setColor(shade);
+            g.fillRect(2, 3, 3, 9);
+            g.fillRect(11, 3, 3, 9);
+            g.fillRect(4, 6, 3, 7);
+            g.fillRect(9, 6, 3, 7);
+            g.fillRect(7, 5, 2, 7);
+            g.setColor(metal);
+            g.fillRect(3, 4, 2, 6);
+            g.fillRect(11, 4, 2, 6);
+            g.fillRect(5, 7, 2, 5);
+            g.fillRect(9, 7, 2, 5);
+            g.fillRect(7, 6, 2, 5);
+            g.setColor(highlight);
+            g.fillRect(3, 4, 1, 3);
+            g.fillRect(12, 4, 1, 3);
         }
+
         g.dispose();
         return image;
     }
